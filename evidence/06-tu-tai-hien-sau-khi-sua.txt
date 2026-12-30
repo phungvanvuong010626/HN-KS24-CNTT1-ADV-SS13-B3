@@ -1,0 +1,11 @@
+$ node evidence/tai-hien.mjs   (sau khi sửa)
+#1 Khung giờ của lịch đã hủy
+  đặt lịch   -> 201 | bookedSlots: [{"startTime":"09:00","endTime":"10:00"}]
+  hủy lịch   -> 200 | bookedSlots: []
+#3 Bỏ trống ngày ở màn Phòng họp
+  GET /api/rooms?date= -> {"id":1,"name":"Phòng Sen","capacity":6}
+#4 Hủy lần hai một lịch đã hủy
+  -> {"ok":true,"id":4,"status":"cancelled","cancelledIds":[]}
+#2a roomId sai kiểu (true)
+  -> mất kết nối: ECONNRESET
+  health sau đó -> server đã chết: ECONNREFUSED
