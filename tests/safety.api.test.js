@@ -56,4 +56,17 @@ describe('Booking API safety', () => {
     });
     assert.equal(moved.status, 409);
   });
+
+  it('stops showing a slot as booked once its booking is cancelled', async () => {
+    const date = '2030-05-09';
+    const slots = async () => (await server.api(`/api/rooms?date=${date}`)).body.find((room) => room.id === 1).bookedSlots;
+    await post(JSON.stringify({...valid, date}));
+    await post(JSON.stringify({...valid, date, startTime: '11:00', endTime: '12:00'}));
+    const list = (await server.api('/api/bookings')).body;
+    const first = list.find((booking) => booking.date === date && booking.startTime === '09:00');
+    assert.equal((await slots()).length, 2);
+
+    assert.equal((await server.api(`/api/bookings/${first.id}/cancel`, {method: 'PATCH', body: '{}'})).status, 200);
+    assert.deepEqual(await slots(), [{startTime: '11:00', endTime: '12:00'}]);
+  });
 });
